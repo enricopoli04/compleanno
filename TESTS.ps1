@@ -2,6 +2,10 @@
 
 # PROMPT: "Generate a PowerShell integration test script for a Node.js/Express REST API. The script must cover: input validation (zod schemas), authentication (JWT bearer token), NoSQL injection attempts, payload size limits, duplicate resource creation, and role-based access control. For each test case print PASS/FAIL with the actual vs expected HTTP status code. Use a shared helper function to avoid repetition. The API runs on localhost:3001."
 
+# Le sezioni 3b, 6b, 8b e 8c, il test sul JSON malformato, i casi seats = 100 e seats = "4",
+# gli username con suffisso casuale ($RUN), il parametro -RawBody e la funzione Test-Check
+# sono stati aggiunti a mano dopo la generazione.
+
 $BASE = "http://localhost:3001/api"
 $RUN = Get-Random -Minimum 10000 -Maximum 99999
 $U1 = "tu1_$RUN"
@@ -106,9 +110,7 @@ Test-Case "Payload > 10kb → 413" $r 413 "error"
 $r = Invoke-Api PUT "$BASE/event/note" -RawBody '{"note": ' -Token $TOKEN
 Test-Case "JSON malformato → 400 (non 500)" $r 400 "error"
 
-# ─────────────────────────────────────────────
-# 3b. HEADER DI SICUREZZA (helmet)
-# ─────────────────────────────────────────────
+# 3b. HEADER DI SICUREZZA (helmet), aggiunto a mano
 Write-Host "`n=== HEADER DI SICUREZZA ==="
 
 $h = Invoke-WebRequest "$BASE/health" -UseBasicParsing
@@ -157,9 +159,7 @@ Test-Case "Nota valida → 200" $r 200 "note"
 $r = Invoke-Api PUT "$BASE/event/note" @{ note = ("A" * 201) } $TOKEN
 Test-Case "Nota > 200 caratteri → 400" $r 400 "error"
 
-# ─────────────────────────────────────────────
-# 6b. XSS — il payload è trattato come testo
-# ─────────────────────────────────────────────
+# 6b. XSS, il payload è trattato come testo (aggiunto a mano)
 Write-Host "`n=== XSS ==="
 
 $XSS = '<img src=x onerror=alert(1)>'
@@ -216,9 +216,7 @@ Test-Case "LEAVE car ID non valido → 400" $r 400 "error"
 $r = Invoke-Api PUT "$BASE/event/cars/notanid" @{ seats = 4 } $TOKEN
 Test-Case "PUT car ID non valido → 400" $r 400 "error"
 
-# ─────────────────────────────────────────────
-# 8b. CARS — IDOR (utente diverso dal conducente)
-# ─────────────────────────────────────────────
+# 8b. CARS, IDOR con un utente diverso dal conducente (aggiunto a mano)
 Write-Host "`n=== CARS: IDOR ==="
 
 $r = Invoke-Api POST "$BASE/auth/signup" @{ username = $U2; password = "Password1!" }
@@ -234,9 +232,7 @@ Test-Case "Non conducente PUT /cars/:id → 403" $r 403 "error"
 $r = Invoke-Api GET "$BASE/event/cars" -Token $TOKEN
 Test-Check "La macchina esiste ancora dopo i tentativi del non conducente" (@($r.Body) | Where-Object { $_._id -eq $CAR_ID })
 
-# ─────────────────────────────────────────────
-# 8c. CARS — JOIN ATOMICO
-# ─────────────────────────────────────────────
+# 8c. CARS, join atomico e concorrente (aggiunto a mano)
 Write-Host "`n=== CARS: JOIN ATOMICO ==="
 
 $r = Invoke-Api POST "$BASE/event/cars/$CAR_ID/join" -Token $TOKEN2
