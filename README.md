@@ -34,7 +34,15 @@ Modifica il file `.env` se necessario:
 PORT=3001
 MONGODB_URI=mongodb://localhost:27017/event-app
 JWT_SECRET=cambia-questa-chiave-segreta-in-produzione
+FRONTEND_URL=http://localhost:5173
+ADMIN_USERNAMES=username1,username2
 ```
+
+> **JWT_SECRET** deve essere almeno 32 caratteri casuali. Genera con:
+> ```bash
+> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+> ```
+> Il server si rifiuta di avviarsi se il segreto è troppo corto.
 
 Avvia il server:
 
